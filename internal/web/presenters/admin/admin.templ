@@ -1,0 +1,110 @@
+package admin
+
+import (
+	"hw-5/internal/web/presenters/layout"
+	"strconv"
+	"time"
+)
+
+type User struct {
+	Username  string
+	Email     string
+	Roles     []string
+	Enabled   bool
+	CreatedAt time.Time
+}
+
+type Data struct {
+	Users           []User
+	KeycloakConsole string
+}
+
+func (d Data) countRole(role string) int {
+	n := 0
+	for _, u := range d.Users {
+		for _, r := range u.Roles {
+			if r == role {
+				n++
+				break
+			}
+		}
+	}
+	return n
+}
+
+func (d Data) countDisabled() int {
+	n := 0
+	for _, u := range d.Users {
+		if !u.Enabled {
+			n++
+		}
+	}
+	return n
+}
+
+templ Page(d Data) {
+	@layout.Base(layout.Page{Title: "Админка", Active: "admin"}) {
+		<div class="page-head">
+			<div>
+				<p class="muted">Только для администраторов</p>
+				<h1>Панель управления</h1>
+			</div>
+			if d.KeycloakConsole != "" {
+				<a class="btn btn-ghost" href={ templ.URL(d.KeycloakConsole) }>Управлять ролями в Keycloak</a>
+			}
+		</div>
+		<section class="grid">
+			@stat("Пользователей", len(d.Users))
+			@stat("Администраторов", d.countRole("admin"))
+			@stat("Заблокировано", d.countDisabled())
+		</section>
+		<section class="section card">
+			<h2>Пользователи</h2>
+			if len(d.Users) == 0 {
+				<p class="muted">Пока никто не зарегистрировался.</p>
+			} else {
+				<table class="table">
+					<thead>
+						<tr>
+							<th>Логин</th>
+							<th>Почта</th>
+							<th>Роли</th>
+							<th>Статус</th>
+							<th>Зарегистрирован</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, u := range d.Users {
+							<tr>
+								<td class="primary">{ u.Username }</td>
+								<td data-label="Почта">{ u.Email }</td>
+								<td data-label="Роли">
+									<span class="badges">
+										for _, r := range u.Roles {
+											<span class={ "badge", templ.KV("badge-accent", r == "admin") }>{ r }</span>
+										}
+									</span>
+								</td>
+								<td data-label="Статус">
+									if u.Enabled {
+										<span class="badge">активен</span>
+									} else {
+										<span class="badge badge-danger">заблокирован</span>
+									}
+								</td>
+								<td data-label="Зарегистрирован">{ u.CreatedAt.Format("02.01.2006") }</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			}
+		</section>
+	}
+}
+
+templ stat(label string, value int) {
+	<div class="card">
+		<p class="muted">{ label }</p>
+		<div class="stat-value">{ strconv.Itoa(value) }</div>
+	</div>
+}

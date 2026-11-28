@@ -1,0 +1,38 @@
+package landing
+
+import "hw-5/internal/web/presenters/layout"
+
+templ Page() {
+	{{ v := layout.ViewerFrom(ctx) }}
+	@layout.Base(layout.Page{Title: "Главная", Active: "landing"}) {
+		<section class="hero">
+			<h1>Личные заметки под замком</h1>
+			<p>Тайник хранит ваши мысли, пароли от Wi‑Fi и планы на выходные так, чтобы их видели только вы. Вход через единый аккаунт, доступ к каждой странице — по роли.</p>
+			<div class="actions">
+				if v == nil {
+					<a class="btn btn-primary btn-lg" href="/register">Создать аккаунт</a>
+					<a class="btn btn-ghost btn-lg" href="/login">У меня уже есть аккаунт</a>
+				} else {
+					<a class="btn btn-primary btn-lg" href="/profile">Перейти в кабинет</a>
+				}
+			</div>
+		</section>
+		<section class="section grid">
+			<article class="card">
+				<span class="icon-tile">@layout.KeyIcon(22)</span>
+				<h3>Один вход</h3>
+				<p class="muted">Регистрация и вход — через Keycloak. Пароль не попадает в приложение.</p>
+			</article>
+			<article class="card">
+				<span class="icon-tile">@layout.ShieldIcon(22)</span>
+				<h3>Доступ по ролям</h3>
+				<p class="muted">Пользователь видит свой кабинет, администратор — ещё и панель управления.</p>
+			</article>
+			<article class="card">
+				<span class="icon-tile">@layout.LockIcon(22)</span>
+				<h3>Защищённый канал</h3>
+				<p class="muted">Соединение по TLS с проверкой клиентского сертификата и защитой форм от CSRF.</p>
+			</article>
+		</section>
+	}
+}

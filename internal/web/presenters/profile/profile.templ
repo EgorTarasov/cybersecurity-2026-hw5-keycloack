@@ -1,0 +1,99 @@
+package profile
+
+import (
+	"hw-5/internal/web/presenters/layout"
+	"time"
+)
+
+type Data struct {
+	Username       string
+	FullName       string
+	Email          string
+	EmailVerified  bool
+	Roles          []string
+	SessionStarted time.Time
+	SessionExpires time.Time
+	AccountURL     string
+}
+
+func (d Data) isAdmin() bool {
+	for _, r := range d.Roles {
+		if r == "admin" {
+			return true
+		}
+	}
+	return false
+}
+
+func (d Data) displayName() string {
+	if d.FullName != "" {
+		return d.FullName
+	}
+	return d.Username
+}
+
+const timeLayout = "02.01.2006 15:04"
+
+templ Page(d Data) {
+	@layout.Base(layout.Page{Title: "Кабинет", Active: "profile"}) {
+		<div class="page-head">
+			<div>
+				<p class="muted">Личный кабинет</p>
+				<h1>Здравствуйте, { d.displayName() }</h1>
+			</div>
+			if d.AccountURL != "" {
+				<a class="btn btn-ghost" href={ templ.URL(d.AccountURL) }>Сменить пароль и данные</a>
+			}
+		</div>
+		<div class="grid">
+			<section class="card">
+				<h2>Аккаунт</h2>
+				<dl class="dl">
+					<dt>Логин</dt>
+					<dd>{ d.Username }</dd>
+					<dt>Имя</dt>
+					<dd>
+						if d.FullName != "" {
+							{ d.FullName }
+						} else {
+							<span class="muted">не указано</span>
+						}
+					</dd>
+					<dt>Почта</dt>
+					<dd>
+						{ d.Email }
+						if d.EmailVerified {
+							<span class="badge badge-accent">подтверждена</span>
+						} else {
+							<span class="badge badge-danger">не подтверждена</span>
+						}
+					</dd>
+					<dt>Роли</dt>
+					<dd>
+						<div class="badges">
+							for _, r := range d.Roles {
+								<span class={ "badge", templ.KV("badge-accent", r == "admin") }>{ r }</span>
+							}
+						</div>
+					</dd>
+				</dl>
+			</section>
+			<section class="card">
+				<h2>Сессия</h2>
+				<dl class="dl">
+					<dt>Вход выполнен</dt>
+					<dd>{ d.SessionStarted.Format(timeLayout) }</dd>
+					<dt>Действует до</dt>
+					<dd>{ d.SessionExpires.Format(timeLayout) }</dd>
+				</dl>
+			</section>
+		</div>
+		if d.isAdmin() {
+			<section class="section card">
+				<h2>Вы администратор</h2>
+				<p class="muted">Вам доступна панель управления пользователями.</p>
+				<a class="btn btn-primary" href="/admin">Открыть админку</a>
+			</section>
+		}
+	}
+}
