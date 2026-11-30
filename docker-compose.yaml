@@ -28,6 +28,14 @@ services:
       target: service
     environment:
       PORT: "8080"
+      TZ: ${TZ:-Europe/Moscow}
+      APP_URL: ${APP_URL:-https://tainik.test}
+      API_URL: ${API_URL:-https://api.tainik.test}
+      OIDC_ISSUER: ${KC_HOSTNAME:-https://auth.tainik.test}/realms/app
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-dev-secret-change-me}
+    depends_on:
+      keycloak:
+        condition: service_healthy
 
   db:
     image: postgres:17

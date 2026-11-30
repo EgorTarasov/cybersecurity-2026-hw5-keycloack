@@ -1,0 +1,13 @@
+package forbidden
+
+import "hw-5/internal/web/presenters/layout"
+
+templ Page() {
+	@layout.Base(layout.Page{Title: "Нет доступа"}) {
+		<section class="auth card">
+			<h1>Нет доступа</h1>
+			<p class="muted">Эта страница доступна только администраторам. Если доступ нужен, попросите администратора выдать вам роль.</p>
+			<a class="btn btn-primary" href="/profile">Вернуться в кабинет</a>
+		</section>
+	}
+}
