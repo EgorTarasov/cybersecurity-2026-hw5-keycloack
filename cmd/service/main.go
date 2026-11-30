@@ -14,6 +14,7 @@ import (
 	"hw-5/internal/account"
 	"hw-5/internal/auth"
 	"hw-5/internal/config"
+	"hw-5/internal/keycloak"
 	"hw-5/internal/web/admin"
 	"hw-5/internal/web/landing"
 	"hw-5/internal/web/presenters/forbidden"
@@ -46,7 +47,15 @@ func run() error {
 		return err
 	}
 
-	src := account.Source{KeycloakURL: cfg.KeycloakPublicURL()}
+	src := account.Source{
+		KeycloakURL: cfg.KeycloakPublicURL(),
+		Keycloak: keycloak.NewAdmin(
+			cfg.KeycloakAdminURL,
+			cfg.OIDCInternalURL+"/protocol/openid-connect/token",
+			cfg.OIDCClientID,
+			cfg.OIDCClientSecret,
+		),
+	}
 	denied := forbidden.Handler()
 
 	web := http.NewServeMux()

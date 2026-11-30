@@ -2,15 +2,19 @@ package account
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
+	"slices"
 
 	"hw-5/internal/auth"
+	"hw-5/internal/keycloak"
 	"hw-5/internal/web/presenters/admin"
 	"hw-5/internal/web/presenters/profile"
 )
 
 type Source struct {
 	KeycloakURL string
+	Keycloak    *keycloak.Admin
 }
 
 func (s Source) Profile(r *http.Request) (profile.Data, error) {
@@ -32,5 +36,30 @@ func (s Source) Profile(r *http.Request) (profile.Data, error) {
 }
 
 func (s Source) Admin(r *http.Request) (admin.Data, error) {
-	return admin.Data{KeycloakConsole: s.KeycloakURL + "/admin/master/console/#/app/users"}, nil
+	ctx := r.Context()
+	users, err := s.Keycloak.Users(ctx)
+	if err != nil {
+		return admin.Data{}, fmt.Errorf("list users: %w", err)
+	}
+	admins, err := s.Keycloak.RoleMembers(ctx, "admin")
+	if err != nil {
+		return admin.Data{}, fmt.Errorf("list admins: %w", err)
+	}
+
+	slices.SortFunc(users, func(a, b keycloak.User) int { return b.CreatedAt.Compare(a.CreatedAt) })
+	out := admin.Data{KeycloakConsole: s.KeycloakURL + "/admin/master/console/#/app/users"}
+	for _, u := range users {
+		roles := []string{"user"}
+		if admins[u.ID] {
+			roles = append(roles, "admin")
+		}
+		out.Users = append(out.Users, admin.User{
+			Username:  u.Username,
+			Email:     u.Email,
+			Roles:     roles,
+			Enabled:   u.Enabled,
+			CreatedAt: u.CreatedAt,
+		})
+	}
+	return out, nil
 }
