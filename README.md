@@ -24,5 +24,4 @@
 
 ```bash
 go test ./internal/...
-cd e2e && npm ci && npx playwright test
 ```
