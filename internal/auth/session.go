@@ -156,3 +156,7 @@ func randomToken() string {
 	_, _ = rand.Read(b)
 	return base64.RawURLEncoding.EncodeToString(b)
 }
+
+func WithSessionForTest(ctx context.Context, s Session) context.Context {
+	return withSession(ctx, s)
+}

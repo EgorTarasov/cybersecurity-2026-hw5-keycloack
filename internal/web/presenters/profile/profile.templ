@@ -14,6 +14,7 @@ type Data struct {
 	SessionStarted time.Time
 	SessionExpires time.Time
 	AccountURL     string
+	APIURL         string
 }
 
 func (d Data) isAdmin() bool {
@@ -88,6 +89,19 @@ templ Page(d Data) {
 				</dl>
 			</section>
 		</div>
+		<section class="section card" id="notes" data-api={ d.APIURL } data-csrf={ layout.CSRFFrom(ctx) }>
+			<h2>Заметки</h2>
+			<form class="form">
+				<div class="field">
+					<label for="note-text">Новая заметка</label>
+					<textarea class="input" id="note-text" name="text" rows="3" maxlength="1000" required></textarea>
+				</div>
+				<button class="btn btn-primary" type="submit">Сохранить</button>
+			</form>
+			<p class="muted notes-status" role="status"></p>
+			<ul class="notes"></ul>
+		</section>
+		<script src="/static/notes.js" defer></script>
 		if d.isAdmin() {
 			<section class="section card">
 				<h2>Вы администратор</h2>

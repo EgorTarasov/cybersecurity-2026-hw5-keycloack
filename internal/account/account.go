@@ -14,6 +14,7 @@ import (
 
 type Source struct {
 	KeycloakURL string
+	APIURL      string
 	Keycloak    *keycloak.Admin
 }
 
@@ -32,6 +33,7 @@ func (s Source) Profile(r *http.Request) (profile.Data, error) {
 		SessionStarted: u.AuthTime,
 		SessionExpires: sess.Expires,
 		AccountURL:     s.KeycloakURL + "/realms/app/account",
+		APIURL:         s.APIURL,
 	}, nil
 }
 
